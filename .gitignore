@@ -147,3 +147,10 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# ResQ project
+.dev.vars
+.wrangler/
+dist/
+.env
+.env.*
