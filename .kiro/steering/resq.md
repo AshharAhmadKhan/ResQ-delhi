@@ -11,3 +11,5 @@
 - Do not run git commit or git push. The user does that.
 - Never commit or print secrets. Local secrets go in backend/.dev.vars (git-ignored).
 - Keep code simple and readable. No unnecessary abstractions.
+- Today is November 2026. When searching for versions or docs, use 2026, not older years.
+- `wrangler d1 migrations apply` asks for confirmation. Run it as `echo y | npx wrangler d1 migrations apply resq --local` so it does not hang.

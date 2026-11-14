@@ -1,0 +1,8 @@
+name = "resq"
+main = "src/index.ts"
+compatibility_date = "2024-11-14"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "resq"
+database_id = "placeholder-database-id-replace-after-wrangler-d1-create"

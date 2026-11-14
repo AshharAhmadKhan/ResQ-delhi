@@ -1,0 +1,7 @@
+# Local development environment variables
+# Copy this file to .dev.vars and fill in your values
+# .dev.vars is git-ignored
+
+ADMIN_PASSWORD=your-secure-admin-password-here
+JWT_SECRET=your-jwt-secret-at-least-32-characters-long
+ALLOW_DEMO_DATA=true
