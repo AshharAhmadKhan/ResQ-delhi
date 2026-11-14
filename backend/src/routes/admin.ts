@@ -665,4 +665,322 @@ admin.put('/capacity-reference', async (c) => {
   }
 });
 
+// =============================================================================
+// QUEUE SIMULATION
+// =============================================================================
+
+import {
+  queueConfigSchema,
+  issueTokenSchema,
+  updateTokenStatusSchema,
+  seedDemoSchema,
+  resetQueueSchema,
+} from '../lib/validation';
+import { isValidStatusTransition } from '../lib/queue';
+import { getTodayIST } from '../lib/ist';
+
+// PUT /api/admin/queue-config - Upsert queue config
+admin.put('/queue-config', async (c) => {
+  try {
+    const body = await c.req.json();
+    const data = queueConfigSchema.parse(body);
+    
+    // Verify hospital exists
+    const hospital = await c.env.DB.prepare(
+      'SELECT id FROM hospitals WHERE id = ?'
+    ).bind(data.hospitalId).first();
+    
+    if (!hospital) {
+      return errorResponse(c, 'NOT_FOUND', 'Hospital not found', 404);
+    }
+    
+    // Verify department exists
+    const department = await c.env.DB.prepare(
+      'SELECT id FROM departments WHERE id = ?'
+    ).bind(data.departmentId).first();
+    
+    if (!department) {
+      return errorResponse(c, 'NOT_FOUND', 'Department not found', 404);
+    }
+    
+    // Upsert queue config
+    const sql = `
+      INSERT INTO queue_config (hospital_id, department_id, avg_consult_minutes, active_doctors, updated_at)
+      VALUES (?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+      ON CONFLICT(hospital_id, department_id)
+      DO UPDATE SET 
+        avg_consult_minutes = excluded.avg_consult_minutes,
+        active_doctors = excluded.active_doctors,
+        updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now')
+    `;
+    
+    await c.env.DB.prepare(sql)
+      .bind(data.hospitalId, data.departmentId, data.avgConsultMinutes, data.activeDoctors)
+      .run();
+    
+    // Fetch the updated record
+    const config = await c.env.DB.prepare(
+      'SELECT * FROM queue_config WHERE hospital_id = ? AND department_id = ?'
+    ).bind(data.hospitalId, data.departmentId).first();
+    
+    return successResponse(c, config);
+  } catch (error: any) {
+    if (error.name === 'ZodError') {
+      return errorResponse(c, 'VALIDATION_ERROR', 'Invalid request body', 422, error.errors);
+    }
+    console.error('Upsert queue config error:', error);
+    return errorResponse(c, 'INTERNAL_ERROR', 'Failed to upsert queue config', 500);
+  }
+});
+
+// POST /api/admin/queue/tokens - Issue next token
+admin.post('/queue/tokens', async (c) => {
+  try {
+    const body = await c.req.json();
+    const data = issueTokenSchema.parse(body);
+    
+    const queueDate = getTodayIST();
+    
+    // Verify hospital exists
+    const hospital = await c.env.DB.prepare(
+      'SELECT id FROM hospitals WHERE id = ?'
+    ).bind(data.hospitalId).first();
+    
+    if (!hospital) {
+      return errorResponse(c, 'NOT_FOUND', 'Hospital not found', 404);
+    }
+    
+    // Verify department exists
+    const department = await c.env.DB.prepare(
+      'SELECT id FROM departments WHERE id = ?'
+    ).bind(data.departmentId).first();
+    
+    if (!department) {
+      return errorResponse(c, 'NOT_FOUND', 'Department not found', 404);
+    }
+    
+    // Get the next token number (MAX + 1, or 1 if none exist)
+    const maxToken = await c.env.DB.prepare(
+      `SELECT COALESCE(MAX(token_number), 0) as max_num
+       FROM tokens
+       WHERE hospital_id = ? AND department_id = ? AND queue_date = ?`
+    ).bind(data.hospitalId, data.departmentId, queueDate).first<{ max_num: number }>();
+    
+    const nextTokenNumber = (maxToken?.max_num || 0) + 1;
+    
+    // Insert token (handle UNIQUE constraint race)
+    const insertSql = `
+      INSERT INTO tokens (hospital_id, department_id, queue_date, token_number, status)
+      VALUES (?, ?, ?, ?, 'waiting')
+    `;
+    
+    try {
+      const result = await c.env.DB.prepare(insertSql)
+        .bind(data.hospitalId, data.departmentId, queueDate, nextTokenNumber)
+        .run();
+      
+      if (!result.success) {
+        return errorResponse(c, 'DATABASE_ERROR', 'Failed to issue token', 500);
+      }
+      
+      // Fetch the created token
+      const token = await c.env.DB.prepare(
+        'SELECT * FROM tokens WHERE id = ?'
+      ).bind(result.meta.last_row_id).first();
+      
+      return successResponse(c, token, undefined, 201);
+    } catch (insertError: any) {
+      // Retry once on UNIQUE constraint violation
+      if (insertError.message && insertError.message.includes('UNIQUE')) {
+        // Get the new max and try again
+        const retryMaxToken = await c.env.DB.prepare(
+          `SELECT COALESCE(MAX(token_number), 0) as max_num
+           FROM tokens
+           WHERE hospital_id = ? AND department_id = ? AND queue_date = ?`
+        ).bind(data.hospitalId, data.departmentId, queueDate).first<{ max_num: number }>();
+        
+        const retryTokenNumber = (retryMaxToken?.max_num || 0) + 1;
+        
+        try {
+          const retryResult = await c.env.DB.prepare(insertSql)
+            .bind(data.hospitalId, data.departmentId, queueDate, retryTokenNumber)
+            .run();
+          
+          const token = await c.env.DB.prepare(
+            'SELECT * FROM tokens WHERE id = ?'
+          ).bind(retryResult.meta.last_row_id).first();
+          
+          return successResponse(c, token, undefined, 201);
+        } catch (retryError) {
+          // Still failed after retry
+          return errorResponse(c, 'CONFLICT', 'Token conflict after retry', 409);
+        }
+      } else {
+        throw insertError;
+      }
+    }
+  } catch (error: any) {
+    if (error.name === 'ZodError') {
+      return errorResponse(c, 'VALIDATION_ERROR', 'Invalid request body', 422, error.errors);
+    }
+    console.error('Issue token error:', error);
+    return errorResponse(c, 'INTERNAL_ERROR', 'Failed to issue token', 500);
+  }
+});
+
+// PATCH /api/admin/queue/tokens/:id - Update token status
+admin.patch('/queue/tokens/:id', async (c) => {
+  try {
+    const { id } = idParamSchema.parse({ id: c.req.param('id') });
+    const body = await c.req.json();
+    const { status: newStatus } = updateTokenStatusSchema.parse(body);
+    
+    // Get current token
+    const token = await c.env.DB.prepare(
+      'SELECT id, status FROM tokens WHERE id = ?'
+    ).bind(id).first<{ id: number; status: string }>();
+    
+    if (!token) {
+      return errorResponse(c, 'NOT_FOUND', 'Token not found', 404);
+    }
+    
+    // Validate status transition
+    if (!isValidStatusTransition(token.status as any, newStatus as any)) {
+      return errorResponse(
+        c,
+        'VALIDATION_ERROR',
+        `Invalid status transition from '${token.status}' to '${newStatus}'`,
+        422
+      );
+    }
+    
+    // Update status and updated_at
+    await c.env.DB.prepare(
+      `UPDATE tokens 
+       SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now')
+       WHERE id = ?`
+    ).bind(newStatus, id).run();
+    
+    // Fetch updated token
+    const updatedToken = await c.env.DB.prepare(
+      'SELECT * FROM tokens WHERE id = ?'
+    ).bind(id).first();
+    
+    return successResponse(c, updatedToken);
+  } catch (error: any) {
+    if (error.name === 'ZodError') {
+      return errorResponse(c, 'VALIDATION_ERROR', 'Invalid request body', 422, error.errors);
+    }
+    console.error('Update token status error:', error);
+    return errorResponse(c, 'INTERNAL_ERROR', 'Failed to update token status', 500);
+  }
+});
+
+// POST /api/admin/queue/seed-demo - Create demo tokens (dev/demo only)
+admin.post('/queue/seed-demo', async (c) => {
+  try {
+    // Check if demo data is allowed
+    const allowDemoData = c.env.ALLOW_DEMO_DATA === 'true';
+    
+    if (!allowDemoData) {
+      return errorResponse(c, 'FORBIDDEN', 'Demo data is not allowed in this environment', 403);
+    }
+    
+    const body = await c.req.json();
+    const data = seedDemoSchema.parse(body);
+    
+    const queueDate = getTodayIST();
+    
+    // Verify hospital exists
+    const hospital = await c.env.DB.prepare(
+      'SELECT id, name FROM hospitals WHERE id = ?'
+    ).bind(data.hospitalId).first();
+    
+    if (!hospital) {
+      return errorResponse(c, 'NOT_FOUND', 'Hospital not found', 404);
+    }
+    
+    // Verify department exists
+    const department = await c.env.DB.prepare(
+      'SELECT id, name FROM departments WHERE id = ?'
+    ).bind(data.departmentId).first();
+    
+    if (!department) {
+      return errorResponse(c, 'NOT_FOUND', 'Department not found', 404);
+    }
+    
+    // Check if tokens already exist for today
+    const existingCount = await c.env.DB.prepare(
+      `SELECT COUNT(*) as count FROM tokens
+       WHERE hospital_id = ? AND department_id = ? AND queue_date = ?`
+    ).bind(data.hospitalId, data.departmentId, queueDate).first<{ count: number }>();
+    
+    if (existingCount && existingCount.count > 0) {
+      return errorResponse(
+        c,
+        'CONFLICT',
+        `${existingCount.count} tokens already exist for this queue today. Use reset endpoint first.`,
+        409
+      );
+    }
+    
+    // Create demo tokens
+    const count = data.count || 10;
+    const statuses = ['waiting', 'waiting', 'waiting', 'serving', 'completed'];
+    
+    for (let i = 1; i <= count; i++) {
+      const status = statuses[i % statuses.length];
+      
+      await c.env.DB.prepare(
+        `INSERT INTO tokens (hospital_id, department_id, queue_date, token_number, status)
+         VALUES (?, ?, ?, ?, ?)`
+      ).bind(data.hospitalId, data.departmentId, queueDate, i, status).run();
+    }
+    
+    return successResponse(c, {
+      message: `Created ${count} demo tokens`,
+      hospitalId: data.hospitalId,
+      departmentId: data.departmentId,
+      queueDate,
+      count,
+    }, undefined, 201);
+  } catch (error: any) {
+    if (error.name === 'ZodError') {
+      return errorResponse(c, 'VALIDATION_ERROR', 'Invalid request body', 422, error.errors);
+    }
+    console.error('Seed demo error:', error);
+    return errorResponse(c, 'INTERNAL_ERROR', 'Failed to seed demo tokens', 500);
+  }
+});
+
+// POST /api/admin/queue/reset - Delete today's tokens
+admin.post('/queue/reset', async (c) => {
+  try {
+    const body = await c.req.json();
+    const data = resetQueueSchema.parse(body);
+    
+    const queueDate = getTodayIST();
+    
+    // Delete today's tokens for this hospital+department
+    const result = await c.env.DB.prepare(
+      `DELETE FROM tokens
+       WHERE hospital_id = ? AND department_id = ? AND queue_date = ?`
+    ).bind(data.hospitalId, data.departmentId, queueDate).run();
+    
+    return successResponse(c, {
+      message: 'Tokens deleted',
+      hospitalId: data.hospitalId,
+      departmentId: data.departmentId,
+      queueDate,
+      deletedCount: result.meta.changes || 0,
+    });
+  } catch (error: any) {
+    if (error.name === 'ZodError') {
+      return errorResponse(c, 'VALIDATION_ERROR', 'Invalid request body', 422, error.errors);
+    }
+    console.error('Reset queue error:', error);
+    return errorResponse(c, 'INTERNAL_ERROR', 'Failed to reset queue', 500);
+  }
+});
+
 export default admin;

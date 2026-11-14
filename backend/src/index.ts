@@ -6,6 +6,7 @@ import opd from './routes/opd';
 import departments from './routes/departments';
 import dashboard from './routes/dashboard';
 import admin from './routes/admin';
+import queue from './routes/queue';
 
 type Bindings = {
   DB: D1Database;
@@ -33,6 +34,7 @@ app.route('/api/hospitals/:id/availability', availability);
 app.route('/api/hospitals/:id/opd', opd);
 app.route('/api/departments', departments);
 app.route('/api/dashboard', dashboard);
+app.route('/api/queue', queue);
 
 // Admin routes
 app.route('/api/admin', admin);

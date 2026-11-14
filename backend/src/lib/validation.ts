@@ -139,3 +139,35 @@ export const capacityReferenceSchema = z.object({
   (data) => data.hospital_id !== null || data.agency_category !== null,
   { message: 'Either hospital_id or agency_category must be provided' }
 );
+
+// Queue: queue-config upsert
+export const queueConfigSchema = z.object({
+  hospitalId: z.number().int().positive(),
+  departmentId: z.number().int().positive(),
+  avgConsultMinutes: z.number().int().positive(),
+  activeDoctors: z.number().int().min(0),
+}).strict();
+
+// Queue: issue token
+export const issueTokenSchema = z.object({
+  hospitalId: z.number().int().positive(),
+  departmentId: z.number().int().positive(),
+}).strict();
+
+// Queue: update token status
+export const updateTokenStatusSchema = z.object({
+  status: z.enum(['waiting', 'serving', 'completed', 'cancelled', 'no_show']),
+}).strict();
+
+// Queue: seed demo
+export const seedDemoSchema = z.object({
+  hospitalId: z.number().int().positive(),
+  departmentId: z.number().int().positive(),
+  count: z.number().int().min(1).max(50).optional().default(10),
+}).strict();
+
+// Queue: reset
+export const resetQueueSchema = z.object({
+  hospitalId: z.number().int().positive(),
+  departmentId: z.number().int().positive(),
+}).strict();
