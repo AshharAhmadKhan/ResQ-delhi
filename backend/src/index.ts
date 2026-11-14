@@ -8,6 +8,7 @@ import dashboard from './routes/dashboard';
 import admin from './routes/admin';
 import queue from './routes/queue';
 import { errorResponse } from './lib/response';
+import { bodyLimit } from 'hono/body-limit';
 
 type Bindings = {
   DB: D1Database;
@@ -20,6 +21,12 @@ const app = new Hono<{ Bindings: Bindings }>();
 
 // Apply CORS middleware
 app.use('*', corsMiddleware);
+
+// Reject oversized admin request bodies (64 KB) with 413
+app.use('/api/admin/*', bodyLimit({
+  maxSize: 64 * 1024,
+  onError: (c) => errorResponse(c, 'PAYLOAD_TOO_LARGE', 'Request body too large', 413),
+}));
 
 // Malformed JSON on admin write requests => 400 (before routes parse the body)
 app.use('/api/admin/*', async (c, next) => {
@@ -55,5 +62,12 @@ app.route('/api/queue', queue);
 
 // Admin routes
 app.route('/api/admin', admin);
+
+// Consistent JSON for unknown routes and unexpected errors
+app.notFound((c) => errorResponse(c, 'NOT_FOUND', 'Route not found', 404));
+app.onError((err, c) => {
+  console.error('Unhandled error:', err);
+  return errorResponse(c, 'INTERNAL_ERROR', 'Internal server error', 500);
+});
 
 export default app;

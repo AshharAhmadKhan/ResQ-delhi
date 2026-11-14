@@ -407,13 +407,13 @@ echo "=== Admin CRUD - Availability ==="
 check "availability validation (occupied > total)" 422 "$(status -X POST "$BASE/api/admin/availability" \
   -H 'Content-Type: application/json' \
   -H "Authorization: Bearer $TOKEN" \
-  -d "{\"hospital_id\":$ZZ_HOSPITAL_ID,\"resource_type\":\"general_bed\",\"report_status\":\"reported\",\"total\":10,\"occupied\":20,\"vacant\":0,\"source_type\":\"demo\",\"reported_at\":\"2026-11-14T10:00:00Z\"}")"
+  -d "{\"hospital_id\":$ZZ_HOSPITAL_ID,\"resource_type\":\"general_bed\",\"report_status\":\"reported\",\"total\":10,\"occupied\":20,\"vacant\":0,\"source_type\":\"phone_confirmation\",\"reported_at\":\"2026-11-14T10:00:00Z\"}")"
 
 # Test validation: inconsistent vacant (10 - 3 != 5)
 check "availability validation (inconsistent vacant)" 422 "$(status -X POST "$BASE/api/admin/availability" \
   -H 'Content-Type: application/json' \
   -H "Authorization: Bearer $TOKEN" \
-  -d "{\"hospital_id\":$ZZ_HOSPITAL_ID,\"resource_type\":\"general_bed\",\"report_status\":\"reported\",\"total\":10,\"occupied\":3,\"vacant\":5,\"source_type\":\"demo\",\"reported_at\":\"2026-11-14T10:00:00Z\"}")"
+  -d "{\"hospital_id\":$ZZ_HOSPITAL_ID,\"resource_type\":\"general_bed\",\"report_status\":\"reported\",\"total\":10,\"occupied\":3,\"vacant\":5,\"source_type\":\"phone_confirmation\",\"reported_at\":\"2026-11-14T10:00:00Z\"}")"
 
 # Create availability record (compute vacant from total and occupied)
 CREATE_AVAIL=$(curl -s -X POST "$BASE/api/admin/availability" \
@@ -508,7 +508,7 @@ fi
 TEST_DELETE_AVAIL=$(curl -s -X POST "$BASE/api/admin/availability" \
   -H 'Content-Type: application/json' \
   -H "Authorization: Bearer $TOKEN" \
-  -d "{\"hospital_id\":$ZZ_HOSPITAL_ID,\"resource_type\":\"ventilator\",\"report_status\":\"reported\",\"total\":5,\"occupied\":2,\"vacant\":3,\"source_type\":\"demo\",\"reported_at\":\"2026-11-14T10:00:00Z\"}")
+  -d "{\"hospital_id\":$ZZ_HOSPITAL_ID,\"resource_type\":\"ventilator\",\"report_status\":\"reported\",\"total\":5,\"occupied\":2,\"vacant\":3,\"source_type\":\"phone_confirmation\",\"reported_at\":\"2026-11-14T10:00:00Z\"}")
 
 DELETE_AVAIL_ID=$(echo "$TEST_DELETE_AVAIL" | sed -E 's/.*"id":([0-9]+).*/\1/')
 
@@ -544,7 +544,7 @@ if date -u -d "1 hour ago" +%Y-%m-%dT%H:%M:%SZ >/dev/null 2>&1; then
   CREATE_FRESH=$(curl -s -X POST "$BASE/api/admin/availability" \
     -H 'Content-Type: application/json' \
     -H "Authorization: Bearer $TOKEN" \
-    -d "{\"hospital_id\":$ZZ_HOSPITAL_ID,\"resource_type\":\"general_bed\",\"report_status\":\"reported\",\"total\":50,\"occupied\":10,\"vacant\":40,\"source_type\":\"demo\",\"reported_at\":\"$FRESH_TIME\"}")
+    -d "{\"hospital_id\":$ZZ_HOSPITAL_ID,\"resource_type\":\"general_bed\",\"report_status\":\"reported\",\"total\":50,\"occupied\":10,\"vacant\":40,\"source_type\":\"phone_confirmation\",\"reported_at\":\"$FRESH_TIME\"}")
   FRESH_ID=$(echo "$CREATE_FRESH" | sed -E 's/.*"id":([0-9]+).*/\1/')
   AVAIL_IDS+=("$FRESH_ID")
   
@@ -552,7 +552,7 @@ if date -u -d "1 hour ago" +%Y-%m-%dT%H:%M:%SZ >/dev/null 2>&1; then
   CREATE_AGING=$(curl -s -X POST "$BASE/api/admin/availability" \
     -H 'Content-Type: application/json' \
     -H "Authorization: Bearer $TOKEN" \
-    -d "{\"hospital_id\":$ZZ_HOSPITAL_ID,\"resource_type\":\"icu_bed\",\"report_status\":\"reported\",\"total\":20,\"occupied\":5,\"vacant\":15,\"source_type\":\"demo\",\"reported_at\":\"$AGING_TIME\"}")
+    -d "{\"hospital_id\":$ZZ_HOSPITAL_ID,\"resource_type\":\"icu_bed\",\"report_status\":\"reported\",\"total\":20,\"occupied\":5,\"vacant\":15,\"source_type\":\"phone_confirmation\",\"reported_at\":\"$AGING_TIME\"}")
   AGING_ID=$(echo "$CREATE_AGING" | sed -E 's/.*"id":([0-9]+).*/\1/')
   AVAIL_IDS+=("$AGING_ID")
   
@@ -560,7 +560,7 @@ if date -u -d "1 hour ago" +%Y-%m-%dT%H:%M:%SZ >/dev/null 2>&1; then
   CREATE_STALE=$(curl -s -X POST "$BASE/api/admin/availability" \
     -H 'Content-Type: application/json' \
     -H "Authorization: Bearer $TOKEN" \
-    -d "{\"hospital_id\":$ZZ_HOSPITAL_ID,\"resource_type\":\"ventilator\",\"report_status\":\"reported\",\"total\":10,\"occupied\":3,\"vacant\":7,\"source_type\":\"demo\",\"reported_at\":\"$STALE_TIME\"}")
+    -d "{\"hospital_id\":$ZZ_HOSPITAL_ID,\"resource_type\":\"ventilator\",\"report_status\":\"reported\",\"total\":10,\"occupied\":3,\"vacant\":7,\"source_type\":\"phone_confirmation\",\"reported_at\":\"$STALE_TIME\"}")
   STALE_ID=$(echo "$CREATE_STALE" | sed -E 's/.*"id":([0-9]+).*/\1/')
   AVAIL_IDS+=("$STALE_ID")
   
