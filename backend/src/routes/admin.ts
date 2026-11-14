@@ -17,7 +17,15 @@ import {
   opdScheduleUpdateSchema,
   capacityReferenceSchema,
   idParamSchema,
+  queueConfigSchema,
+  issueTokenSchema,
+  updateTokenStatusSchema,
+  seedDemoSchema,
+  resetQueueSchema,
+  deleteQueueConfigSchema,
 } from '../lib/validation';
+import { isValidStatusTransition } from '../lib/queue';
+import { getTodayIST } from '../lib/ist';
 
 type Bindings = {
   DB: D1Database;
@@ -431,6 +439,77 @@ admin.post('/departments', async (c) => {
   }
 });
 
+// DELETE /api/admin/departments/:id - Delete department
+admin.delete('/departments/:id', async (c) => {
+  try {
+    const { id } = idParamSchema.parse({ id: c.req.param('id') });
+    
+    // Check if department exists
+    const department = await c.env.DB.prepare('SELECT id FROM departments WHERE id = ?')
+      .bind(id)
+      .first();
+    
+    if (!department) {
+      return errorResponse(c, 'NOT_FOUND', 'Department not found', 404);
+    }
+    
+    // Check if department is referenced by opd_schedules
+    const opdRef = await c.env.DB.prepare(
+      'SELECT id FROM opd_schedules WHERE department_id = ? LIMIT 1'
+    ).bind(id).first();
+    
+    if (opdRef) {
+      return errorResponse(
+        c,
+        'CONFLICT',
+        'Cannot delete department: still referenced by OPD schedules',
+        409
+      );
+    }
+    
+    // Check if department is referenced by queue_config
+    const queueConfigRef = await c.env.DB.prepare(
+      'SELECT hospital_id FROM queue_config WHERE department_id = ? LIMIT 1'
+    ).bind(id).first();
+    
+    if (queueConfigRef) {
+      return errorResponse(
+        c,
+        'CONFLICT',
+        'Cannot delete department: still referenced by queue config',
+        409
+      );
+    }
+    
+    // Check if department is referenced by tokens
+    const tokensRef = await c.env.DB.prepare(
+      'SELECT id FROM tokens WHERE department_id = ? LIMIT 1'
+    ).bind(id).first();
+    
+    if (tokensRef) {
+      return errorResponse(
+        c,
+        'CONFLICT',
+        'Cannot delete department: still referenced by tokens',
+        409
+      );
+    }
+    
+    // Delete department
+    await c.env.DB.prepare('DELETE FROM departments WHERE id = ?')
+      .bind(id)
+      .run();
+    
+    return c.body(null, 204);
+  } catch (error: any) {
+    if (error.name === 'ZodError') {
+      return errorResponse(c, 'VALIDATION_ERROR', 'Invalid department ID', 422, error.errors);
+    }
+    console.error('Delete department error:', error);
+    return errorResponse(c, 'INTERNAL_ERROR', 'Failed to delete department', 500);
+  }
+});
+
 // =============================================================================
 // OPD SCHEDULES
 // =============================================================================
@@ -730,6 +809,36 @@ admin.put('/queue-config', async (c) => {
     }
     console.error('Upsert queue config error:', error);
     return errorResponse(c, 'INTERNAL_ERROR', 'Failed to upsert queue config', 500);
+  }
+});
+
+// DELETE /api/admin/queue-config - Delete queue config
+admin.delete('/queue-config', async (c) => {
+  try {
+    const body = await c.req.json();
+    const data = deleteQueueConfigSchema.parse(body);
+    
+    // Check if config exists
+    const config = await c.env.DB.prepare(
+      'SELECT hospital_id FROM queue_config WHERE hospital_id = ? AND department_id = ?'
+    ).bind(data.hospitalId, data.departmentId).first();
+    
+    if (!config) {
+      return errorResponse(c, 'NOT_FOUND', 'Queue config not found', 404);
+    }
+    
+    // Delete config
+    await c.env.DB.prepare(
+      'DELETE FROM queue_config WHERE hospital_id = ? AND department_id = ?'
+    ).bind(data.hospitalId, data.departmentId).run();
+    
+    return c.body(null, 204);
+  } catch (error: any) {
+    if (error.name === 'ZodError') {
+      return errorResponse(c, 'VALIDATION_ERROR', 'Invalid request body', 422, error.errors);
+    }
+    console.error('Delete queue config error:', error);
+    return errorResponse(c, 'INTERNAL_ERROR', 'Failed to delete queue config', 500);
   }
 });
 

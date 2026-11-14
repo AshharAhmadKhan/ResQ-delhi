@@ -171,3 +171,9 @@ export const resetQueueSchema = z.object({
   hospitalId: z.number().int().positive(),
   departmentId: z.number().int().positive(),
 }).strict();
+
+// Queue: delete config
+export const deleteQueueConfigSchema = z.object({
+  hospitalId: z.number().int().positive(),
+  departmentId: z.number().int().positive(),
+}).strict();

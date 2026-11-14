@@ -7,6 +7,7 @@ import departments from './routes/departments';
 import dashboard from './routes/dashboard';
 import admin from './routes/admin';
 import queue from './routes/queue';
+import { errorResponse } from './lib/response';
 
 type Bindings = {
   DB: D1Database;
@@ -19,6 +20,22 @@ const app = new Hono<{ Bindings: Bindings }>();
 
 // Apply CORS middleware
 app.use('*', corsMiddleware);
+
+// Malformed JSON on admin write requests => 400 (before routes parse the body)
+app.use('/api/admin/*', async (c, next) => {
+  const method = c.req.method;
+  if (method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE') {
+    const text = await c.req.raw.clone().text();
+    if (text.length > 0) {
+      try {
+        JSON.parse(text);
+      } catch {
+        return errorResponse(c, 'BAD_REQUEST', 'Malformed JSON in request body', 400);
+      }
+    }
+  }
+  await next();
+});
 
 // Health check
 app.get('/api/health', (c) => {
