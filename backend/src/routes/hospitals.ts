@@ -76,7 +76,7 @@ hospitals.get('/', async (c) => {
     const total = countResult?.total || 0;
     
     // Add pagination
-    sql += ` ORDER BY h.name LIMIT ? OFFSET ?`;
+    sql += ` ORDER BY h.name COLLATE NOCASE LIMIT ? OFFSET ?`;
     params.push(query.limit, query.offset);
     
     const result = await c.env.DB.prepare(sql).bind(...params).all();

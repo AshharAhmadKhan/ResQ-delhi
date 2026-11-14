@@ -43,3 +43,99 @@ export const opdQuerySchema = z.object({
 export const idParamSchema = z.object({
   id: z.coerce.number().int().positive(),
 });
+
+// Admin: Login
+export const loginSchema = z.object({
+  password: z.string().min(1),
+});
+
+// Admin: Hospital create/update
+export const hospitalCreateSchema = z.object({
+  name: z.string().min(1).max(255),
+  short_name: z.string().max(100).optional().nullable(),
+  category: z.enum(['delhi_govt', 'mcd_ndmc', 'central_govt', 'society_autonomous']),
+  specialty_type: z.enum(['general', 'ayush', 'homeopathy', 'eye', 'maternity_child', 'cancer', 'mental_health', 'dental', 'liver', 'super_speciality', 'other']).default('general'),
+  address: z.string().optional().nullable(),
+  pincode: z.string().optional().nullable(),
+  phone: z.string().optional().nullable(),
+  website: z.string().url().optional().nullable(),
+  latitude: z.number().min(-90).max(90).optional().nullable(),
+  longitude: z.number().min(-180).max(180).optional().nullable(),
+  info_source_url: z.string().url().optional().nullable(),
+  info_verified_on: z.string().optional().nullable(),
+}).strict();
+
+export const hospitalUpdateSchema = hospitalCreateSchema.partial().strict();
+
+// Admin: Department create
+export const departmentCreateSchema = z.object({
+  name: z.string().min(1).max(255),
+  slug: z.string().min(1).max(255),
+}).strict();
+
+// Admin: Availability create
+export const availabilityCreateSchema = z.object({
+  hospital_id: z.number().int().positive(),
+  resource_type: z.enum(['general_bed', 'icu_bed', 'ventilator']),
+  report_status: z.enum(['reported', 'unreported']).default('reported'),
+  total: z.number().int().min(0).optional().nullable(),
+  occupied: z.number().int().min(0).optional().nullable(),
+  vacant: z.number().int().min(0).optional().nullable(),
+  verification: z.enum(['unverified', 'verified']).default('unverified'),
+  source_type: z.enum(['official_dashboard', 'hospital_report', 'hospital_website', 'phone_confirmation', 'demo']),
+  source_url: z.string().url().optional().nullable(),
+  reported_at: z.string().datetime(),
+  note: z.string().optional().nullable(),
+}).strict().refine(
+  (data) => {
+    if (data.report_status === 'unreported') {
+      return true; // Unreported can have nulls
+    }
+    // For reported status, validate the numbers
+    const { total, occupied, vacant } = data;
+    
+    // At least two must be provided
+    const providedCount = [total, occupied, vacant].filter(v => v !== null && v !== undefined).length;
+    if (providedCount < 2) {
+      return false;
+    }
+    
+    return true;
+  },
+  { message: 'For reported status, at least two of total/occupied/vacant must be provided' }
+);
+
+// Admin: Availability update (only verification and note)
+export const availabilityUpdateSchema = z.object({
+  verification: z.enum(['unverified', 'verified']).optional(),
+  note: z.string().optional().nullable(),
+}).strict();
+
+// Admin: OPD schedule create/update
+export const opdScheduleCreateSchema = z.object({
+  hospital_id: z.number().int().positive(),
+  department_id: z.number().int().positive().optional().nullable(),
+  clinic_type: z.enum(['morning', 'special']).default('morning'),
+  day_of_week: z.number().int().min(1).max(7),
+  registration_start: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/),
+  registration_end: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/),
+  notes: z.string().optional().nullable(),
+  source_url: z.string().url(),
+  verified_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+}).strict();
+
+export const opdScheduleUpdateSchema = opdScheduleCreateSchema.omit({ hospital_id: true }).partial().strict();
+
+// Admin: Capacity reference upsert
+export const capacityReferenceSchema = z.object({
+  hospital_id: z.number().int().positive().optional().nullable(),
+  agency_category: z.string().optional().nullable(),
+  year_label: z.string().min(1),
+  sanctioned_beds: z.number().int().min(0),
+  functional_beds: z.number().int().min(0).optional().nullable(),
+  source_url: z.string().url(),
+  note: z.string().optional().nullable(),
+}).strict().refine(
+  (data) => data.hospital_id !== null || data.agency_category !== null,
+  { message: 'Either hospital_id or agency_category must be provided' }
+);
