@@ -1,4 +1,6 @@
-# ResQ – Project Specification (v1)
+# ResQ – Project Specification (v1.1)
+
+> **Status, 15 Nov 2026 (v1.2):** Backend (Phases 1–6) verified and **re-frozen at tag `backend-freeze-v1.2`** after one deliberate reopening (Section 16). Frontend public pages (Phase 7, all pages except admin) built and browser-tested. **Admin web UI deferred by decision**: it is for hospital staff and will be built only if a hospital collaboration happens. Deployment (Phase 8) not started; next step is the Cloudflare login and `wrangler d1 create resq`. Changes from v1 are marked *(v1.1)* or *(v1.2)*.
 
 **ResQ** (the **Q** stands for queue) – Public Hospital Resource & OPD Waiting-Time Tracker for Delhi.
 
@@ -42,6 +44,7 @@ This document is the single source of truth for building the app with an AI codi
 - Private hospitals
 - Maps (optional later)
 - Any use of AI inside the app
+- *(v1.1)* Admin web UI (`/admin/login`, `/admin`): deferred until a hospital agrees to publish its own data. The admin **API** exists and is tested; until then data is entered through scripts that call it.
 
 ---
 
@@ -276,6 +279,7 @@ CREATE INDEX idx_tokens_queue ON tokens(hospital_id, department_id, queue_date, 
 - CORS: allow only the Pages frontend origin and `http://localhost:5173`.
 - **Freshness** is computed by the API for each availability item from `reported_at`:
   - `fresh` < 6 h, `aging` 6–24 h, `stale` > 24 h (constants in one config file).
+  - *(v1.2)* The `freshness` list filter and the dashboard counts look only at the hospital's **ICU** record. A hospital with no reported ICU data never matches a freshness filter, and `meta.total` and paging respect the filter.
 
 ---
 
@@ -440,10 +444,13 @@ React + Vite + TypeScript + Tailwind + React Router + Recharts. Mobile-first, re
 | `/hospitals/:id` | Details, contacts, website, current availability (3 resource types), source + timestamp, reference capacity with year, OPD schedule table, availability history chart (Recharts line chart, selectable resource), link to queue demo |
 | `/compare` | Pick 2–3 hospitals; side-by-side table (category, general/ICU/ventilator vacant/total with freshness, OPD registration hours, data source) |
 | `/queue` | Prototype queue: choose hospital + department, see waiting count and estimated wait; look up a token number to see status, patients ahead, estimate, last updated |
-| `/admin/login` | Password form |
-| `/admin` | Tabs: **Hospitals** (add/edit/deactivate), **Availability** (entry form with validation + recent history + verify button), **OPD schedules**, **Queue** (config, issue token, change statuses, reset demo) |
+| `/for-hospitals` | *(v1.1, added)* Explains that direct hospital updates are planned but not available, and what "Not reported" means |
+| `/admin/login` | *(v1.1: DEFERRED, not built)* Password form |
+| `/admin` | *(v1.1: DEFERRED, not built)* Tabs: **Hospitals** (add/edit/deactivate), **Availability** (entry form with validation + recent history + verify button), **OPD schedules**, **Queue** (config, issue token, change statuses, reset demo) |
 
 Token stored in memory (and `sessionStorage` is acceptable on the deployed site). Log out on any 401.
+
+*(v1.1)* Built differently from the table above: `/` shows the API summary tiles and links (no featured-hospitals list); `/compare` is opened with `?ids=1,22` (2–3 ids); `/queue` keeps the chosen hospital and department in the URL.
 
 ### Frontend rules
 - API base URL from `VITE_API_URL`.
@@ -482,8 +489,9 @@ Token stored in memory (and `sessionStorage` is acceptable on the deployed site)
 - **Do not begin Phase 7 until this passes.**
 
 ### Phase 7 – Frontend
+- *(v1.1)* **Status:** public pages done (layout, list, detail, history chart, compare, queue, dashboard, For hospitals). Admin login and admin tabs deferred (see Section 1 exclusions).
 - Build in order: layout + disclaimer → hospital list/detail → history chart → compare → queue page → admin login → admin tabs → dashboard.
-- **Accept:** works at mobile and desktop widths; every status/freshness badge renders; admin flows (add hospital, enter availability, issue token, change status) work against the local API.
+- **Accept:** works at mobile and desktop widths; every status/freshness badge renders; ~~admin flows (add hospital, enter availability, issue token, change status) work against the local API~~ *(v1.1: admin flows deferred; the same operations are covered by the backend smoke test).*
 
 ### Phase 8 – Deployment (free)
 1. Create a free Cloudflare account (no card). Do **not** enable R2.
@@ -502,6 +510,8 @@ Token stored in memory (and `sessionStorage` is acceptable on the deployed site)
 
 ## 13. Real data entry workflow (after deployment)
 
+*(v1.1)* With the admin UI deferred, steps 2–4 below are done with scripts that call the admin API (see `backend/API.md`), not through a web form. The integrity rules are unchanged.
+
 1. For each hospital, open the official source in a browser (Delhi ICU/EWS dashboards, the hospital's own bed-status page, or the central ICU PDF page).
 2. Enter total / occupied (or vacant), the **as-of time shown by the source** as `reported_at`, the source type and URL.
 3. If the source does not show a resource (e.g. ventilators), enter an `unreported` record or leave it absent. Do not estimate.
@@ -518,13 +528,17 @@ Token stored in memory (and `sessionStorage` is acceptable on the deployed site)
 - OPD timings must be re-verified per hospital at seeding time.
 - Terms of use for each source were not reviewed; check them before reusing data.
 - Cloudflare free-tier limits can change; recheck before deploying.
+- *(v1.2, resolved)* `GET /api/dashboard/summary` returning `hospitals_with_fresh_data: 0` and `stale_data_count: 0` with non-zero bed totals was **correct**: it counts only ICU reports, and the demo rows were 12–21 h old (aging). The summary has no aging count. The Home tile is now labelled "Fresh ICU reports (under 6 h)".
+- *(v1.1)* In production (`ALLOW_DEMO_DATA=false`) `seed-demo` returns 403, so the deployed queue page can only show its empty state unless queue data is created through the admin API.
+- *(v1.2, resolved)* Admin endpoints that read a JSON body now return 400 `BAD_REQUEST` on an empty body (previously 500); with `{}` they return 422.
+- *(v1.1)* A public contact line for hospitals has not been chosen; none is shown on `/for-hospitals`.
 
 ---
 
 ## 15. Definition of done
 
 - Backend smoke test passes with zero failures.
-- Frontend implements all pages in Section 11.
+- Frontend implements all pages in Section 11 *(v1.1: except the admin pages, which are deferred until a hospital collaboration exists; `/for-hospitals` documents this)*.
 - Deployed on free tiers, no credit card.
 - No fabricated availability anywhere; all figures carry source and timestamp; demo and simulated data are clearly labeled.
 
@@ -532,8 +546,11 @@ Token stored in memory (and `sessionStorage` is acceptable on the deployed site)
 
 ## 16. Changelog v1.2 (15 Nov 2026): backend reopened once, then re-frozen
 
-- **Fixed:** `GET /api/hospitals?freshness=...`: `meta.total` ignored the filter and the filter ran after paging, so totals and pages were wrong. The filter now runs before count and paging, using the same `calculateFreshness` as the response. It still looks only at the hospital's ICU record (hospitals without reported ICU data never match a freshness filter).
-- **Fixed:** admin endpoints that read a JSON body returned 500 on an empty body; they now return 400 `BAD_REQUEST`.
-- **Resolved, no bug:** `/api/dashboard/summary` counts only ICU reports; "0 fresh, 0 stale" is correct when every ICU report is 6-24 h old (aging). The Home tile label now says "Fresh ICU reports (under 6 h)".
-- **Closed:** admin queue-token ids (admin UI deferred); seed summary zeros (cosmetic); demo filter (verified by hand).
-- Smoke test extended with 4 regression checks.
+Commit `6b1f215`, tag `backend-freeze-v1.2`.
+
+- **Fixed:** `GET /api/hospitals?freshness=...`: `meta.total` ignored the filter and the filter ran after paging, so totals and pages were wrong (fresh, aging and stale all reported the same total). The filter now runs before count and paging, using the same `calculateFreshness` as the response. It still looks only at the hospital's ICU record.
+- **Fixed:** admin endpoints that read a JSON body (15 body reads in `admin.ts`) returned 500 on an empty body; they now return 400 `BAD_REQUEST`. Unauthenticated requests still get 401 first.
+- **Resolved, no bug:** `/api/dashboard/summary` counts only ICU reports; "0 fresh, 0 stale" is correct when every ICU report is 6–24 h old (aging). The Home tile label now says "Fresh ICU reports (under 6 h)".
+- **Closed:** admin queue-token ids (moot while the admin UI is deferred); seed script summary zeros (cosmetic, left as is); demo filter (verified by hand).
+- **Tests:** smoke test extended with 4 regression checks (empty body gives 400; `meta.total` equals the item count for each freshness value), now 118 checks.
+- **Tooling:** `dev.sh` added (start, check, smoke, stop, logs).
