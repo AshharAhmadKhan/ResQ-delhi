@@ -1,3 +1,4 @@
+import { OpdSection } from '../components/OpdViews'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { apiGet, ApiError } from '../lib/api'
@@ -112,11 +113,7 @@ export default function HospitalDetail() {
 
       <section aria-labelledby="opd-h" className={card}>
         <h2 id="opd-h" className="font-serif text-xl font-bold">OPD schedule</h2>
-        {h.departments_with_opd.length === 0 ? (
-          <p className="text-coffee">No OPD schedule has been added for this hospital yet. Confirm timings by phone.</p>
-        ) : (
-          <p className="text-coffee">OPD schedule data exists for this hospital. The timetable display is added in the next step.</p>
-        )}
+        <OpdSection hospitalId={h.id} />
       </section>
     </div>
   )

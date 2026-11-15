@@ -5,7 +5,7 @@
   { "hospital": "Lok Nayak Hospital (LNJP)", "department": null, "clinic_type": "special", "days": [1,2,3,4,5], "start": "13:00", "end": "14:00",
     "notes": "Special/afternoon clinics, Mon-Fri. Which clinic runs on which day is in the hospital's OPD schedule.",
     "source_url": "https://lnjp.delhi.gov.in/hi/node/8284", "verified_on": "2026-11-15" },
-  { "hospital": "Lok Nayak Hospital (LNJP)", "department": null, "clinic_type": "morning", "days": [7], "start": "08:30", "end": "10:30",
+  { "hospital": "Lok Nayak Hospital (LNJP)", "department": null, "clinic_type": "special", "days": [7], "start": "08:30", "end": "10:30",
     "notes": "Senior citizen clinic only. Sources differ on the end time (10:30 in the clinic row, 11:00 in the citizen charter, 11:30 in the registration line); the earliest is shown. Closed on pulse polio day and gazetted holidays.",
     "source_url": "https://lnjp.delhi.gov.in/sites/default/files/lnjp/marquee-files/opd_schedule_as_per_format_1.pdf", "verified_on": "2026-11-15" },
 

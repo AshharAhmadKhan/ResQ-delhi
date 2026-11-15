@@ -1,3 +1,4 @@
+import { OpdCompareCell } from '../components/OpdViews'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { apiGet, ApiError } from '../lib/api'
@@ -147,7 +148,7 @@ export default function Compare() {
               {([['General beds', 'general_bed'], ['ICU beds', 'icu_bed'], ['Ventilators', 'ventilator']] as [string, ResourceType][]).map(([name, key]) => (
                 <Row key={key} name={name} cells={rows.map((h) => <div key={h.id}>{resourceCell(h.availability.find((a) => a.resource_type === key))}</div>)} />
               ))}
-              <Row name="OPD registration" cells={rows.map((h) => <span key={h.id} className="text-coffee">{h.opd_registration.length === 0 ? 'Not added yet' : 'Available (display coming next)'}</span>)} />
+              <Row name="OPD registration" cells={rows.map((h) => <OpdCompareCell key={h.id} hospitalId={h.id} />)} />
               <Row name="Data source" cells={rows.map((h) => <div key={h.id}>{sourceCell(h)}</div>)} />
             </tbody>
           </table>
