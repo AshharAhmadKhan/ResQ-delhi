@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-burgundy: #6B1E2E;
+  --color-coffee-dark: #4F3624;
+  --color-coffee: #6F4E37;
+  --color-cream: #FAF5EF;
+  --color-sand: #F4ECE3;
+  --color-line: #E4D8CC;
+  --font-serif: Georgia, "Times New Roman", serif;
+}
+
+body { @apply bg-cream text-coffee-dark font-sans antialiased; }
+:focus-visible { outline: 3px solid #6B1E2E; outline-offset: 2px; }
