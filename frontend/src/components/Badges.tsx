@@ -13,9 +13,6 @@ export function FreshnessBadge({ freshness }: { freshness: Freshness | null }) {
   return <span className={`${base} ${styles[freshness]}`}>{text[freshness]}</span>
 }
 
-export function DemoBadge() {
-  return <span className={`${base} text-burgundy bg-[#F6E6E9] border-burgundy`}>DEMO DATA</span>
-}
 
 export function NotReportedBadge() {
   return <span className={`${base} text-coffee-dark bg-[#EFE7DE] border-coffee`}>Not reported</span>

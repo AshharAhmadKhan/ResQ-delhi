@@ -87,7 +87,7 @@ export default function Home() {
               <Beds label="ICU beds" pair={data.icu_beds} />
             </div>
             <p className="text-sm text-coffee">
-              These totals add up the latest report from each hospital. Some reports may be older or may be demo data,
+              These totals add up the latest report from each hospital. Some reports may be older,
               so open a hospital to see the source and the time of each figure before relying on it.
             </p>
           </>

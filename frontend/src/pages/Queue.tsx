@@ -32,7 +32,7 @@ function SimulatedBanner() {
   return (
     <div role="note" className="rounded-xl border-2 border-burgundy bg-[#F6E6E9] p-4">
       <p className="font-bold text-burgundy">Prototype / simulated queue – not connected to any hospital</p>
-      <p className="text-sm mt-1">Everything on this page is for demonstration. It does not reflect any real hospital queue, and estimates are not guaranteed times.</p>
+      <p className="text-sm mt-1">Everything on this page is simulated. It does not reflect any real hospital queue, and estimates are not guaranteed times.</p>
     </div>
   )
 }

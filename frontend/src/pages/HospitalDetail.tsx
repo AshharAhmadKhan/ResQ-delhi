@@ -5,7 +5,6 @@ import { apiGet, ApiError } from '../lib/api'
 import type { HospitalDetail as Detail, ResourceType } from '../lib/detailTypes'
 import { CATEGORY_LABELS, SPECIALTY_LABELS, label } from '../lib/labels'
 import { isHttpUrl } from '../lib/sources'
-import { DemoBadge } from '../components/Badges'
 import AvailabilityTile from '../components/AvailabilityTile'
 import HistoryChart from '../components/HistoryChart'
 import { ErrorBox, Loading } from '../components/Status'
@@ -49,7 +48,6 @@ export default function HospitalDetail() {
   if (error || !h) return <div className="flex flex-col gap-3">{back}<ErrorBox message={error ?? 'Something went wrong.'} onRetry={() => setRetry((n) => n + 1)} /></div>
 
   const byType = new Map(h.availability.map((a) => [a.resource_type, a]))
-  const isDemo = h.availability.some((a) => a.source_type === 'demo')
   const pinLat = h.latitude
   const pinLon = h.longitude
   const hasPin = typeof pinLat === 'number' && typeof pinLon === 'number' && Number.isFinite(pinLat) && Number.isFinite(pinLon)
@@ -61,7 +59,6 @@ export default function HospitalDetail() {
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-start gap-2">
           <h1 className="font-serif text-2xl sm:text-3xl font-bold">{h.name}</h1>
-          {isDemo && <DemoBadge />}
         </div>
         <p className="text-coffee">
           {label(CATEGORY_LABELS, h.category)}

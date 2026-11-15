@@ -8,7 +8,7 @@ import type { ResourceType } from '../lib/detailTypes'
 import { CATEGORY_LABELS, SPECIALTY_LABELS, label } from '../lib/labels'
 import { SOURCE_LABELS, isHttpUrl } from '../lib/sources'
 import { formatIST } from '../lib/time'
-import { DemoBadge, FreshnessBadge, NotReportedBadge } from '../components/Badges'
+import { FreshnessBadge, NotReportedBadge } from '../components/Badges'
 import { ErrorBox, Loading } from '../components/Status'
 
 const field = 'min-h-11 rounded-lg border border-coffee bg-white px-3 text-base'
@@ -137,7 +137,6 @@ export default function Compare() {
                   <th key={h.id} scope="col" className="p-3 align-top font-normal">
                     <div className="flex flex-col items-start gap-1">
                       <Link to={`/hospitals/${h.id}`} className="font-serif text-lg font-bold underline text-coffee-dark">{h.name}</Link>
-                      {h.availability.some((a) => a.source_type === 'demo') && <DemoBadge />}
                     </div>
                   </th>
                 ))}
