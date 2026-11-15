@@ -83,18 +83,23 @@ export default function HospitalDetail() {
             <ul className="flex flex-col gap-1">
               {(h.address || h.pincode) && <li>{[h.address, h.pincode].filter(Boolean).join(', ')}</li>}
               {h.phone && <li><a className="underline text-burgundy" href={`tel:${h.phone.replace(/\s/g, '')}`}>{h.phone}</a></li>}
-              {isHttpUrl(h.website) && <li><a className="underline text-burgundy" href={h.website} target="_blank" rel="noopener noreferrer">Hospital website</a></li>}
-              {hasPin && (
-                <li>
-                  <a className="underline text-burgundy" href={`https://www.openstreetmap.org/?mlat=${pinLat}&mlon=${pinLon}#map=17/${pinLat}/${pinLon}`} target="_blank" rel="noopener noreferrer">Open the pin in OpenStreetMap</a>
-                  <span className="block text-xs text-coffee">Pin as mapped in OpenStreetMap (© <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>). Confirm the route by phone.</span>
+              {(isHttpUrl(h.website) || hasPin) && (
+                <li className="flex flex-wrap gap-x-4">
+                  {isHttpUrl(h.website) && <a className="underline text-burgundy" href={h.website} target="_blank" rel="noopener noreferrer">Hospital website</a>}
+                  {hasPin && <a className="underline text-burgundy" aria-label="Open the hospital pin in OpenStreetMap" href={`https://www.openstreetmap.org/?mlat=${pinLat}&mlon=${pinLon}#map=17/${pinLat}/${pinLon}`} target="_blank" rel="noopener noreferrer">Map</a>}
                 </li>
               )}
             </ul>
           ) : (
             <p className="text-coffee">Contact details have not been added yet.</p>
           )}
-          {h.info_verified_on && <p className="text-xs text-coffee">Details verified on {h.info_verified_on}</p>}
+          {(hasPin || h.info_verified_on) && (
+            <p className="text-xs text-coffee">
+              {hasPin && <>© <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></>}
+              {hasPin && h.info_verified_on && ' · '}
+              {h.info_verified_on && <>Verified {h.info_verified_on}</>}
+            </p>
+          )}
         </section>
 
         <section aria-labelledby="cap-h" className={card}>
