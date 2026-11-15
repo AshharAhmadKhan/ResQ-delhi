@@ -50,7 +50,10 @@ export default function HospitalDetail() {
 
   const byType = new Map(h.availability.map((a) => [a.resource_type, a]))
   const isDemo = h.availability.some((a) => a.source_type === 'demo')
-  const hasContact = !!(h.address || h.pincode || h.phone || h.website)
+  const pinLat = h.latitude
+  const pinLon = h.longitude
+  const hasPin = typeof pinLat === 'number' && typeof pinLon === 'number' && Number.isFinite(pinLat) && Number.isFinite(pinLon)
+  const hasContact = !!(h.address || h.pincode || h.phone || h.website || hasPin)
 
   return (
     <div className="flex flex-col gap-4">
@@ -83,6 +86,12 @@ export default function HospitalDetail() {
               {(h.address || h.pincode) && <li>{[h.address, h.pincode].filter(Boolean).join(', ')}</li>}
               {h.phone && <li><a className="underline text-burgundy" href={`tel:${h.phone.replace(/\s/g, '')}`}>{h.phone}</a></li>}
               {isHttpUrl(h.website) && <li><a className="underline text-burgundy" href={h.website} target="_blank" rel="noopener noreferrer">Hospital website</a></li>}
+              {hasPin && (
+                <li>
+                  <a className="underline text-burgundy" href={`https://www.openstreetmap.org/?mlat=${pinLat}&mlon=${pinLon}#map=17/${pinLat}/${pinLon}`} target="_blank" rel="noopener noreferrer">Open the pin in OpenStreetMap</a>
+                  <span className="block text-xs text-coffee">Pin as mapped in OpenStreetMap (© <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>). Confirm the route by phone.</span>
+                </li>
+              )}
             </ul>
           ) : (
             <p className="text-coffee">Contact details have not been added yet.</p>

@@ -36,6 +36,8 @@ export type HospitalDetail = {
   pincode: string | null
   phone: string | null
   website: string | null
+  latitude: number | null
+  longitude: number | null
   info_source_url: string | null
   info_verified_on: string | null
   availability: DetailAvail[]
