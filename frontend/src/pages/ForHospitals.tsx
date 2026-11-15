@@ -29,6 +29,11 @@ export default function ForHospitals() {
         </ul>
       </section>
 
+      <section className={card}>
+        <h2 className="font-serif text-xl font-bold">Contact</h2>
+        <p>A public contact address for hospitals is yet to be added.</p>
+      </section>
+
       <Link to="/hospitals" className="min-h-11 w-fit inline-flex items-center rounded-lg border border-burgundy px-5 font-semibold text-burgundy">
         Back to hospitals
       </Link>
