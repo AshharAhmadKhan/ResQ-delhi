@@ -47,6 +47,19 @@ function sourceCell(h: CompareItem) {
   )
 }
 
+function useWide(): boolean {
+  const query = '(min-width: 768px)'
+  const [wide, setWide] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const m = window.matchMedia(query)
+    const on = () => setWide(m.matches)
+    m.addEventListener('change', on)
+    on()
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return wide
+}
+
 export default function Compare() {
   const [params, setParams] = useSearchParams()
   const ids = useMemo(() => {
@@ -65,6 +78,7 @@ export default function Compare() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [retry, setRetry] = useState(0)
+  const wide = useWide()
 
   useEffect(() => {
     const ctrl = new AbortController()
@@ -126,7 +140,31 @@ export default function Compare() {
       {error && <ErrorBox message={error} onRetry={() => setRetry((n) => n + 1)} />}
       {loading && !rows && <Loading text="Loading comparison..." />}
 
-      {rows && ids.length >= 2 && !error && (
+      {rows && ids.length >= 2 && !error && !wide && (
+        <div className={'flex flex-col gap-3 ' + (loading ? 'opacity-60' : '')}>
+          {rows.map((h) => (
+            <section key={h.id} className="rounded-xl border border-line bg-white p-4 flex flex-col gap-3">
+              <Link to={`/hospitals/${h.id}`} className="font-serif text-lg font-bold underline text-coffee-dark">{h.name}</Link>
+              <p className="text-sm text-coffee">{label(CATEGORY_LABELS, h.category)}{h.specialty_type !== 'general' && <>, {label(SPECIALTY_LABELS, h.specialty_type)}</>}</p>
+              {([['General beds', 'general_bed'], ['ICU beds', 'icu_bed'], ['Ventilators', 'ventilator']] as [string, ResourceType][]).map(([name, key]) => (
+                <div key={key} className="border-t border-line pt-3 flex flex-col gap-1">
+                  <h3 className="text-sm font-semibold text-coffee">{name}</h3>
+                  {resourceCell(h.availability.find((a) => a.resource_type === key))}
+                </div>
+              ))}
+              <div className="border-t border-line pt-3 flex flex-col gap-1">
+                <h3 className="text-sm font-semibold text-coffee">OPD registration</h3>
+                <OpdCompareCell hospitalId={h.id} />
+              </div>
+              <div className="border-t border-line pt-3 flex flex-col gap-1">
+                <h3 className="text-sm font-semibold text-coffee">Data source</h3>
+                {sourceCell(h)}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+      {rows && ids.length >= 2 && !error && wide && (
         <div className={'overflow-x-auto rounded-xl border border-line bg-white ' + (loading ? 'opacity-60' : '')}>
           <table className="w-full min-w-[34rem] text-left border-collapse">
             <caption className="sr-only">Side by side comparison of the selected hospitals</caption>
