@@ -20,7 +20,7 @@ export const config = {
   cors: {
     allowedOrigins: [
       'http://localhost:5173',
-      // Pages frontend origin will be added in production
+      'https://resq-cj0.pages.dev',
     ],
   },
 } as const;
