@@ -4,6 +4,7 @@ import Home from './pages/Home'
 import Hospitals from './pages/Hospitals'
 import Compare from './pages/Compare'
 import Queue from './pages/Queue'
+import ForHospitals from './pages/ForHospitals'
 import HospitalDetail from './pages/HospitalDetail'
 import ComingNext from './pages/ComingNext'
 
@@ -17,6 +18,7 @@ export default function App() {
           <Route path="hospitals/:id" element={<HospitalDetail />} />
           <Route path="compare" element={<Compare />} />
           <Route path="queue" element={<Queue />} />
+          <Route path="for-hospitals" element={<ForHospitals />} />
           <Route path="*" element={<ComingNext title="Page not found" />} />
         </Route>
       </Routes>
