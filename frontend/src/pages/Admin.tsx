@@ -240,6 +240,7 @@ function EntryPanel({ token, onUnauthorized }: { token: string; onUnauthorized: 
       setVacant('')
       setNote('')
       setVerified(false)
+      setReportedAt(nowIstInput())
       setReload((n) => n + 1)
     } else {
       setFormError(describe(r))
@@ -390,6 +391,13 @@ function EntryPanel({ token, onUnauthorized }: { token: string; onUnauthorized: 
 }
 
 export default function Admin() {
+  useEffect(() => {
+    const m = document.createElement('meta')
+    m.name = 'robots'
+    m.content = 'noindex'
+    document.head.appendChild(m)
+    return () => { m.remove() }
+  }, [])
   const [token, setToken] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 

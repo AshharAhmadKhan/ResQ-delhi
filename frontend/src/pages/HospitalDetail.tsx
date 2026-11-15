@@ -48,6 +48,7 @@ export default function HospitalDetail() {
   if (error || !h) return <div className="flex flex-col gap-3">{back}<ErrorBox message={error ?? 'Something went wrong.'} onRetry={() => setRetry((n) => n + 1)} /></div>
 
   const byType = new Map(h.availability.map((a) => [a.resource_type, a]))
+  const firstWithData = RESOURCES.find((r) => { const a = byType.get(r.key) as { report_status?: string } | undefined; return !!a && a.report_status !== 'unreported' })?.key ?? 'general_bed'
   const pinLat = h.latitude
   const pinLon = h.longitude
   const hasPin = typeof pinLat === 'number' && typeof pinLon === 'number' && Number.isFinite(pinLat) && Number.isFinite(pinLon)
@@ -73,7 +74,7 @@ export default function HospitalDetail() {
         </div>
       </section>
 
-      <HistoryChart hospitalId={h.id} />
+      <HistoryChart key={h.id} hospitalId={h.id} initialType={firstWithData} />
 
       <div className="grid gap-4 md:grid-cols-2">
         <section aria-labelledby="contact-h" className={card}>

@@ -30,8 +30,8 @@ const TABS: { key: ResourceType; label: string }[] = [
 const axisTime = (ms: number) =>
   new Date(ms).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })
 
-export default function HistoryChart({ hospitalId }: { hospitalId: number }) {
-  const [rt, setRt] = useState<ResourceType>('general_bed')
+export default function HistoryChart({ hospitalId, initialType = 'general_bed' }: { hospitalId: number; initialType?: ResourceType }) {
+  const [rt, setRt] = useState<ResourceType>(initialType)
   const [recs, setRecs] = useState<Rec[] | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
