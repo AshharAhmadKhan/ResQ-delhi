@@ -1201,6 +1201,18 @@ echo ""
 echo "========================================="
 echo "Test Summary"
 echo "========================================="
+
+# --- v1.2 regression checks: freshness total matches items; empty body -> 400 ---
+R_TOK=$(curl -s -X POST "$BASE/api/admin/login" -H 'Content-Type: application/json' \
+  -d "{\"password\":\"$ADMIN_PASSWORD\"}" | sed -E 's/.*"token":"([^"]+)".*/\1/')
+check "reset with empty body -> 400" 400 "$(status -X POST "$BASE/api/admin/queue/reset" -H "Authorization: Bearer $R_TOK")"
+for R_F in fresh aging stale; do
+  R_BODY=$(curl -s "$BASE/api/hospitals?freshness=$R_F&limit=100")
+  R_ITEMS=$(printf '%s' "$R_BODY" | grep -o '"icu_bed"' | wc -l | tr -d ' ')
+  R_TOTAL=$(printf '%s' "$R_BODY" | sed -E 's/.*"meta":\{[^}]*"total":([0-9]+).*/\1/')
+  check "freshness=$R_F: meta.total equals item count" "$R_ITEMS" "$R_TOTAL"
+done
+
 echo "Passed: $PASS"
 echo "Failed: $FAIL"
 echo "Skipped: $SKIP"

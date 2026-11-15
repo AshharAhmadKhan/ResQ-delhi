@@ -38,7 +38,8 @@ const admin = new Hono<{ Bindings: Bindings }>();
 // POST /api/admin/login - No JWT required
 admin.post('/login', async (c) => {
   try {
-    const body = await c.req.json();
+    const body = await c.req.json().catch(() => undefined);
+    if (body === undefined) return errorResponse(c, 'BAD_REQUEST', 'Request body must be valid JSON', 400);
     const { password } = loginSchema.parse(body);
     
     // Constant-time comparison
@@ -68,7 +69,8 @@ admin.use('/*', jwtMiddleware);
 // POST /api/admin/hospitals - Create hospital
 admin.post('/hospitals', async (c) => {
   try {
-    const body = await c.req.json();
+    const body = await c.req.json().catch(() => undefined);
+    if (body === undefined) return errorResponse(c, 'BAD_REQUEST', 'Request body must be valid JSON', 400);
     const data = hospitalCreateSchema.parse(body);
     
     const sql = `
@@ -120,7 +122,8 @@ admin.post('/hospitals', async (c) => {
 admin.put('/hospitals/:id', async (c) => {
   try {
     const { id } = idParamSchema.parse(c.req.param());
-    const body = await c.req.json();
+    const body = await c.req.json().catch(() => undefined);
+    if (body === undefined) return errorResponse(c, 'BAD_REQUEST', 'Request body must be valid JSON', 400);
     const data = hospitalUpdateSchema.parse(body);
     
     // Check hospital exists
@@ -241,7 +244,8 @@ admin.delete('/hospitals/:id', async (c) => {
 // POST /api/admin/availability - Create availability record
 admin.post('/availability', async (c) => {
   try {
-    const body = await c.req.json();
+    const body = await c.req.json().catch(() => undefined);
+    if (body === undefined) return errorResponse(c, 'BAD_REQUEST', 'Request body must be valid JSON', 400);
     const data = availabilityCreateSchema.parse(body);
     
     // Compute missing value if two are provided
@@ -326,7 +330,8 @@ admin.post('/availability', async (c) => {
 admin.patch('/availability/:id', async (c) => {
   try {
     const { id } = idParamSchema.parse(c.req.param());
-    const body = await c.req.json();
+    const body = await c.req.json().catch(() => undefined);
+    if (body === undefined) return errorResponse(c, 'BAD_REQUEST', 'Request body must be valid JSON', 400);
     const data = availabilityUpdateSchema.parse(body);
     
     const existing = await c.env.DB.prepare('SELECT id FROM availability_records WHERE id = ?')
@@ -411,7 +416,8 @@ admin.delete('/availability/:id', async (c) => {
 // POST /api/admin/departments - Create department
 admin.post('/departments', async (c) => {
   try {
-    const body = await c.req.json();
+    const body = await c.req.json().catch(() => undefined);
+    if (body === undefined) return errorResponse(c, 'BAD_REQUEST', 'Request body must be valid JSON', 400);
     const data = departmentCreateSchema.parse(body);
     
     const result = await c.env.DB.prepare('INSERT INTO departments (name, slug) VALUES (?, ?)')
@@ -517,7 +523,8 @@ admin.delete('/departments/:id', async (c) => {
 // POST /api/admin/opd-schedules - Create OPD schedule
 admin.post('/opd-schedules', async (c) => {
   try {
-    const body = await c.req.json();
+    const body = await c.req.json().catch(() => undefined);
+    if (body === undefined) return errorResponse(c, 'BAD_REQUEST', 'Request body must be valid JSON', 400);
     const data = opdScheduleCreateSchema.parse(body);
     
     const sql = `
@@ -566,7 +573,8 @@ admin.post('/opd-schedules', async (c) => {
 admin.put('/opd-schedules/:id', async (c) => {
   try {
     const { id } = idParamSchema.parse(c.req.param());
-    const body = await c.req.json();
+    const body = await c.req.json().catch(() => undefined);
+    if (body === undefined) return errorResponse(c, 'BAD_REQUEST', 'Request body must be valid JSON', 400);
     const data = opdScheduleUpdateSchema.parse(body);
     
     const existing = await c.env.DB.prepare('SELECT id FROM opd_schedules WHERE id = ?')
@@ -670,7 +678,8 @@ admin.delete('/opd-schedules/:id', async (c) => {
 // PUT /api/admin/capacity-reference - Upsert capacity reference
 admin.put('/capacity-reference', async (c) => {
   try {
-    const body = await c.req.json();
+    const body = await c.req.json().catch(() => undefined);
+    if (body === undefined) return errorResponse(c, 'BAD_REQUEST', 'Request body must be valid JSON', 400);
     const data = capacityReferenceSchema.parse(body);
     
     // Check if exists
@@ -761,7 +770,8 @@ import { getTodayIST } from '../lib/ist';
 // PUT /api/admin/queue-config - Upsert queue config
 admin.put('/queue-config', async (c) => {
   try {
-    const body = await c.req.json();
+    const body = await c.req.json().catch(() => undefined);
+    if (body === undefined) return errorResponse(c, 'BAD_REQUEST', 'Request body must be valid JSON', 400);
     const data = queueConfigSchema.parse(body);
     
     // Verify hospital exists
@@ -815,7 +825,8 @@ admin.put('/queue-config', async (c) => {
 // DELETE /api/admin/queue-config - Delete queue config
 admin.delete('/queue-config', async (c) => {
   try {
-    const body = await c.req.json();
+    const body = await c.req.json().catch(() => undefined);
+    if (body === undefined) return errorResponse(c, 'BAD_REQUEST', 'Request body must be valid JSON', 400);
     const data = deleteQueueConfigSchema.parse(body);
     
     // Check if config exists
@@ -845,7 +856,8 @@ admin.delete('/queue-config', async (c) => {
 // POST /api/admin/queue/tokens - Issue next token
 admin.post('/queue/tokens', async (c) => {
   try {
-    const body = await c.req.json();
+    const body = await c.req.json().catch(() => undefined);
+    if (body === undefined) return errorResponse(c, 'BAD_REQUEST', 'Request body must be valid JSON', 400);
     const data = issueTokenSchema.parse(body);
     
     const queueDate = getTodayIST();
@@ -941,7 +953,8 @@ admin.post('/queue/tokens', async (c) => {
 admin.patch('/queue/tokens/:id', async (c) => {
   try {
     const { id } = idParamSchema.parse({ id: c.req.param('id') });
-    const body = await c.req.json();
+    const body = await c.req.json().catch(() => undefined);
+    if (body === undefined) return errorResponse(c, 'BAD_REQUEST', 'Request body must be valid JSON', 400);
     const { status: newStatus } = updateTokenStatusSchema.parse(body);
     
     // Get current token
@@ -995,7 +1008,8 @@ admin.post('/queue/seed-demo', async (c) => {
       return errorResponse(c, 'FORBIDDEN', 'Demo data is not allowed in this environment', 403);
     }
     
-    const body = await c.req.json();
+    const body = await c.req.json().catch(() => undefined);
+    if (body === undefined) return errorResponse(c, 'BAD_REQUEST', 'Request body must be valid JSON', 400);
     const data = seedDemoSchema.parse(body);
     
     const queueDate = getTodayIST();
@@ -1065,7 +1079,8 @@ admin.post('/queue/seed-demo', async (c) => {
 // POST /api/admin/queue/reset - Delete today's tokens
 admin.post('/queue/reset', async (c) => {
   try {
-    const body = await c.req.json();
+    const body = await c.req.json().catch(() => undefined);
+    if (body === undefined) return errorResponse(c, 'BAD_REQUEST', 'Request body must be valid JSON', 400);
     const data = resetQueueSchema.parse(body);
     
     const queueDate = getTodayIST();

@@ -64,10 +64,22 @@ hospitals.get('/', async (c) => {
         )
       `;
       
-      // Freshness filter
-      if (query.freshness) {
-        // We'll filter in application code after fetching
-      }
+        // Freshness filter: pick the matching hospital ids first (same
+        // calculateFreshness as the response), so count, filter and paging agree.
+        if (query.freshness) {
+          const idsResult = await c.env.DB.prepare(
+            `SELECT a.hospital_id AS id, a.reported_at AS reported_at
+             FROM current_availability a
+             WHERE a.resource_type = 'icu_bed'
+               AND a.report_status = 'reported'
+               ${demoWhere}
+               AND a.hospital_id IN (SELECT id FROM (${sql}))`
+          ).bind(...params).all();
+          const freshIds = (idsResult.results || [])
+            .filter((r: any) => calculateFreshness(r.reported_at) === query.freshness)
+            .map((r: any) => Number(r.id));
+          sql += freshIds.length > 0 ? ` AND h.id IN (${freshIds.join(',')})` : ` AND 1 = 0`;
+        }
     }
     
     // Get total count
@@ -158,13 +170,6 @@ hospitals.get('/', async (c) => {
         };
       });
       
-      // Apply freshness filter if specified
-      if (query.freshness) {
-        hospitals = hospitals.filter((h: any) => {
-          const icuAvail = h.availability.icu_bed;
-          return icuAvail.status === 'reported' && icuAvail.freshness === query.freshness;
-        });
-      }
     }
     
     return successResponse(c, hospitals, {

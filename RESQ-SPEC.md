@@ -527,3 +527,13 @@ Token stored in memory (and `sessionStorage` is acceptable on the deployed site)
 - Frontend implements all pages in Section 11.
 - Deployed on free tiers, no credit card.
 - No fabricated availability anywhere; all figures carry source and timestamp; demo and simulated data are clearly labeled.
+
+---
+
+## 16. Changelog v1.2 (15 Nov 2026): backend reopened once, then re-frozen
+
+- **Fixed:** `GET /api/hospitals?freshness=...`: `meta.total` ignored the filter and the filter ran after paging, so totals and pages were wrong. The filter now runs before count and paging, using the same `calculateFreshness` as the response. It still looks only at the hospital's ICU record (hospitals without reported ICU data never match a freshness filter).
+- **Fixed:** admin endpoints that read a JSON body returned 500 on an empty body; they now return 400 `BAD_REQUEST`.
+- **Resolved, no bug:** `/api/dashboard/summary` counts only ICU reports; "0 fresh, 0 stale" is correct when every ICU report is 6-24 h old (aging). The Home tile label now says "Fresh ICU reports (under 6 h)".
+- **Closed:** admin queue-token ids (admin UI deferred); seed summary zeros (cosmetic); demo filter (verified by hand).
+- Smoke test extended with 4 regression checks.

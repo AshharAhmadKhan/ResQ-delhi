@@ -78,7 +78,7 @@ export default function Home() {
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Stat label="Hospitals listed" value={num(data.total_hospitals)} />
               <Stat
-                label="Updated in the last 6 hours"
+                label="Fresh ICU reports (under 6 h)"
                 value={num(data.hospitals_with_fresh_data)}
                 note={`${num(data.stale_data_count)} with data older than 24 hours`}
               />
