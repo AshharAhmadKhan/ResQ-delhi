@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { apiGet, ApiError } from '../lib/api'
 import { ErrorBox, Loading } from '../components/Status'
+import { ICU_DASHBOARD_URL } from '../lib/officialLinks'
 
 type Pair = { total: number; vacant: number }
 type Summary = {
@@ -108,6 +109,23 @@ export default function Home() {
             <span className="font-serif text-lg font-bold text-burgundy">Queue (prototype)</span>
             <span className="text-sm text-coffee">A simulated OPD queue, not connected to any hospital.</span>
           </Link>
+        </div>
+      </section>
+      <section aria-labelledby="off-h" className="flex flex-col gap-3">
+        <h2 id="off-h" className="font-serif text-xl font-bold">Official sources and help</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <a href={ICU_DASHBOARD_URL} target="_blank" rel="noopener noreferrer" className={linkCard}>
+            <span className="font-serif text-lg font-bold text-burgundy">Official Delhi ICU bed dashboard</span>
+            <span className="text-sm text-coffee">
+              Run by the Delhi government. Hospitals update it themselves, so check the time shown there. Opens in a new tab.
+            </span>
+          </a>
+          <a href="tel:102" className={linkCard}>
+            <span className="font-serif text-lg font-bold text-burgundy">Call 102</span>
+            <span className="text-sm text-coffee">
+              The Delhi health department lists 102 as the toll-free number for ICU bed information. In an emergency you can also call 112.
+            </span>
+          </a>
         </div>
       </section>
       <p className="text-sm text-coffee">
