@@ -11,7 +11,7 @@ import { formatIST } from '../lib/time'
 import { FreshnessBadge, NotReportedBadge } from '../components/Badges'
 import { ErrorBox, Loading } from '../components/Status'
 
-const field = 'min-h-11 rounded-lg border border-coffee bg-white px-3 text-base'
+const field = 'w-full min-w-0 min-h-11 rounded-lg border border-coffee bg-white px-3 text-base'
 
 function Row({ name, cells }: { name: string; cells: ReactNode[] }) {
   return (
@@ -120,7 +120,7 @@ export default function Compare() {
       <h1 className="font-serif text-2xl sm:text-3xl font-bold">Compare hospitals</h1>
       <p className="text-coffee">Pick 2 or 3 hospitals. Figures are as reported by each source and are not live.</p>
 
-      <section aria-label="Choose hospitals" className="rounded-xl border border-line bg-white p-4 grid gap-3 md:grid-cols-3">
+      <section aria-label="Choose hospitals" className="rounded-xl border border-line bg-white p-4 grid grid-cols-1 gap-3 md:grid-cols-3">
         {optError && <div className="md:col-span-3"><ErrorBox message={optError} /></div>}
         {!options && !optError && <Loading text="Loading hospitals..." />}
         {options && Array.from({ length: slots }, (_, i) => (
