@@ -232,5 +232,17 @@
     "website": "https://vmmc-sjh.mohfw.gov.in/",
     "info_source_url": "https://vmmc-sjh.mohfw.gov.in/",
     "info_verified_on": "2026-11-15"
+  },
+  {
+    "name": "AIIMS",
+    "website": "https://aiims.edu/",
+    "info_source_url": "https://aiims.edu/",
+    "info_verified_on": "2026-11-15"
+  },
+  {
+    "name": "Dr. Ram Manohar Lohia Hospital",
+    "website": "https://rmlh.nic.in/",
+    "info_source_url": "https://rmlh.nic.in/",
+    "info_verified_on": "2026-11-15"
   }
 ]
