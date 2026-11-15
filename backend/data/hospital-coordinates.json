@@ -1,0 +1,247 @@
+{
+ "made": "2026-11-15T18:02:06.876Z",
+ "attribution": "(c) OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright",
+ "note": "Looked up once from OpenStreetMap and reviewed by hand. Pins mark the hospital building as mapped in OpenStreetMap; confirm the route by phone.",
+ "rows": [
+  {
+   "id": 22,
+   "name": "Lok Nayak Hospital (LNJP)",
+   "latitude": 28.638809,
+   "longitude": 77.238673,
+   "osm": "way/289405081",
+   "osm_link": "https://www.openstreetmap.org/way/289405081"
+  },
+  {
+   "id": 1,
+   "name": "Acharya Shree Bhikshu Hospital (ASBH)",
+   "latitude": 28.662251,
+   "longitude": 77.140328,
+   "osm": "way/265899485",
+   "osm_link": "https://www.openstreetmap.org/way/265899485"
+  },
+  {
+   "id": 2,
+   "name": "Ambedkar Nagar Hospital",
+   "latitude": 28.522397,
+   "longitude": 77.23838,
+   "osm": "node/12046096383",
+   "osm_link": "https://www.openstreetmap.org/node/12046096383"
+  },
+  {
+   "id": 3,
+   "name": "Aruna Asaf Ali Govt. Hospital",
+   "latitude": 28.669766,
+   "longitude": 77.21785,
+   "osm": "node/7138534358",
+   "osm_link": "https://www.openstreetmap.org/node/7138534358"
+  },
+  {
+   "id": 4,
+   "name": "Attar Sain Jain Hospital",
+   "latitude": 28.682179,
+   "longitude": 77.150224,
+   "osm": "node/7138493201",
+   "osm_link": "https://www.openstreetmap.org/node/7138493201"
+  },
+  {
+   "id": 7,
+   "name": "Babu Jagjivan Ram Memorial Hospital",
+   "latitude": 28.734409,
+   "longitude": 77.17309,
+   "osm": "way/78786549",
+   "osm_link": "https://www.openstreetmap.org/way/78786549"
+  },
+  {
+   "id": 8,
+   "name": "Bhagwan Mahavir Hospital",
+   "latitude": 28.688465,
+   "longitude": 77.117908,
+   "osm": "way/171501215",
+   "osm_link": "https://www.openstreetmap.org/way/171501215"
+  },
+  {
+   "id": 9,
+   "name": "Burari Hospital",
+   "latitude": 28.761645,
+   "longitude": 77.189975,
+   "osm": "way/1162639306",
+   "osm_link": "https://www.openstreetmap.org/way/1162639306"
+  },
+  {
+   "id": 11,
+   "name": "Deep Chand Bandhu Hospital",
+   "latitude": 28.681884,
+   "longitude": 77.178425,
+   "osm": "way/276471539",
+   "osm_link": "https://www.openstreetmap.org/way/276471539"
+  },
+  {
+   "id": 12,
+   "name": "Dr. Baba Saheb Ambedkar Hospital",
+   "latitude": 28.71402,
+   "longitude": 77.113725,
+   "osm": "way/300260591",
+   "osm_link": "https://www.openstreetmap.org/way/300260591"
+  },
+  {
+   "id": 14,
+   "name": "Dr. N.C. Joshi Memorial Hospital",
+   "latitude": 28.652965,
+   "longitude": 77.199485,
+   "osm": "node/7138534364",
+   "osm_link": "https://www.openstreetmap.org/node/7138534364"
+  },
+  {
+   "id": 17,
+   "name": "Guru Nanak Eye Center",
+   "latitude": 28.638075,
+   "longitude": 77.232218,
+   "osm": "way/289405078",
+   "osm_link": "https://www.openstreetmap.org/way/289405078"
+  },
+  {
+   "id": 18,
+   "name": "Guru Teg Bahadur Hospital",
+   "latitude": 28.685694,
+   "longitude": 77.307459,
+   "osm": "way/479716409",
+   "osm_link": "https://www.openstreetmap.org/way/479716409"
+  },
+  {
+   "id": 19,
+   "name": "Indira Gandhi Hospital",
+   "latitude": 28.579972,
+   "longitude": 77.062007,
+   "osm": "way/1384923957",
+   "osm_link": "https://www.openstreetmap.org/way/1384923957"
+  },
+  {
+   "id": 20,
+   "name": "Jag Pravesh Chandra Hospital",
+   "latitude": 28.676467,
+   "longitude": 77.262937,
+   "osm": "node/7138534382",
+   "osm_link": "https://www.openstreetmap.org/node/7138534382"
+  },
+  {
+   "id": 21,
+   "name": "Lal Bahadur Shastri Hospital",
+   "latitude": 28.617848,
+   "longitude": 77.311476,
+   "osm": "way/286838808",
+   "osm_link": "https://www.openstreetmap.org/way/286838808"
+  },
+  {
+   "id": 23,
+   "name": "Maharishi Valmiki Hospital",
+   "latitude": 28.775826,
+   "longitude": 77.048597,
+   "osm": "node/7138493234",
+   "osm_link": "https://www.openstreetmap.org/node/7138493234"
+  },
+  {
+   "id": 25,
+   "name": "Pt. Madan Mohan Malviya Hospital",
+   "latitude": 28.535554,
+   "longitude": 77.213897,
+   "osm": "way/438994150",
+   "osm_link": "https://www.openstreetmap.org/way/438994150"
+  },
+  {
+   "id": 26,
+   "name": "Rao Tula Ram Memorial Hospital",
+   "latitude": 28.594483,
+   "longitude": 76.913281,
+   "osm": "way/169844632",
+   "osm_link": "https://www.openstreetmap.org/way/169844632"
+  },
+  {
+   "id": 27,
+   "name": "Sanjay Gandhi Memorial Hospital",
+   "latitude": 28.694372,
+   "longitude": 77.080475,
+   "osm": "way/171527949",
+   "osm_link": "https://www.openstreetmap.org/way/171527949"
+  },
+  {
+   "id": 28,
+   "name": "Sardar Vallabh Bhai Patel Hospital",
+   "latitude": 28.647023,
+   "longitude": 77.169053,
+   "osm": "way/265804042",
+   "osm_link": "https://www.openstreetmap.org/way/265804042"
+  },
+  {
+   "id": 30,
+   "name": "Shri Dada Dev Matri Avum Shishu Chikitsalaya",
+   "latitude": 28.609883,
+   "longitude": 77.082292,
+   "osm": "way/1267054047",
+   "osm_link": "https://www.openstreetmap.org/way/1267054047"
+  },
+  {
+   "id": 31,
+   "name": "Chacha Nehru Bal Chikitsalaya",
+   "latitude": 28.653163,
+   "longitude": 77.268342,
+   "osm": "node/7138493229",
+   "osm_link": "https://www.openstreetmap.org/node/7138493229"
+  },
+  {
+   "id": 33,
+   "name": "Delhi State Cancer Institute",
+   "latitude": 28.686622,
+   "longitude": 77.308818,
+   "osm": "way/816798914",
+   "osm_link": "https://www.openstreetmap.org/way/816798914"
+  },
+  {
+   "id": 34,
+   "name": "IHBAS",
+   "latitude": 28.682133,
+   "longitude": 77.304966,
+   "osm": "way/1389856430",
+   "osm_link": "https://www.openstreetmap.org/way/1389856430"
+  },
+  {
+   "id": 36,
+   "name": "Janakpuri Super Speciality Hospital",
+   "latitude": 28.621016,
+   "longitude": 77.089775,
+   "osm": "way/221340536",
+   "osm_link": "https://www.openstreetmap.org/way/221340536"
+  },
+  {
+   "id": 37,
+   "name": "Maulana Azad Institute of Dental Sciences (MAIDS)",
+   "latitude": 28.637153,
+   "longitude": 77.236999,
+   "osm": "node/7138493196",
+   "osm_link": "https://www.openstreetmap.org/node/7138493196"
+  },
+  {
+   "id": 38,
+   "name": "Rajiv Gandhi Super Speciality Hospital",
+   "latitude": 28.689636,
+   "longitude": 77.31656,
+   "osm": "way/816782228",
+   "osm_link": "https://www.openstreetmap.org/way/816782228"
+  },
+  {
+   "id": 40,
+   "name": "VMMC & Safdarjung Hospital",
+   "latitude": 28.567338,
+   "longitude": 77.204973,
+   "osm": "way/454523330",
+   "osm_link": "https://www.openstreetmap.org/way/454523330"
+  },
+  {
+   "id": 41,
+   "name": "Dr. Ram Manohar Lohia Hospital",
+   "latitude": 28.625924,
+   "longitude": 77.200865,
+   "osm": "way/34404757",
+   "osm_link": "https://www.openstreetmap.org/way/34404757"
+  }
+ ]
+}
