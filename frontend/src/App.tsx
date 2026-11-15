@@ -7,6 +7,7 @@ import Queue from './pages/Queue'
 import ForHospitals from './pages/ForHospitals'
 import HospitalDetail from './pages/HospitalDetail'
 import ComingNext from './pages/ComingNext'
+import Admin from './pages/Admin'
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="compare" element={<Compare />} />
           <Route path="queue" element={<Queue />} />
           <Route path="for-hospitals" element={<ForHospitals />} />
+          <Route path="admin" element={<Admin />} />
           <Route path="*" element={<ComingNext title="Page not found" />} />
         </Route>
       </Routes>
